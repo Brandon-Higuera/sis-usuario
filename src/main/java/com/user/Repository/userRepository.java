@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface userRepository extends JpaRepository<userEntity, Long> {
     List<userEntity> findByArea(String area);
+    List<userEntity>findByDeletedAtIsNull();
     }
+

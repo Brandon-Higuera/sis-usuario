@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -23,8 +24,8 @@ public class userController {
         return userService.createUser(user);
     }
     @GetMapping("/user")
-    public List<userEntity> getAllUser(){
-        return userService.getAllUser();
+    public List<userEntity> getAllActiveUser(){
+        return userService.getAllActiveUser();
     }
 
     @GetMapping("/user/{id}")
@@ -45,13 +46,21 @@ public class userController {
         }
     }
 
-    @DeleteMapping("/user/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        try {
-            userService.deleteUser(id);
-            return ResponseEntity.ok("Usuario eliminado exitosamente.");
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado.");
+    @DeleteMapping("/user/eliminar/{id}")
+    public  ResponseEntity<String> softDeletedUser(@PathVariable Long id){
+        try{
+            userService.softDeletedUser(id);
+            return ResponseEntity.ok("Usuario Eliminado de Manera Exitosa....");
+        }catch (EntityNotFoundException e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario No encontrado");
+        }catch (IllegalStateException e){
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Usuario ya se encuentra eliminado");
         }
+    }
+
+    @PatchMapping("/user/actualizar/{id}")
+    public ResponseEntity<userEntity> patchUser(@PathVariable Long id, @RequestBody Map<String, Object> updates) {
+        userEntity updatedUser = userService.patchUser(id, updates);
+        return ResponseEntity.ok(updatedUser);
     }
 }

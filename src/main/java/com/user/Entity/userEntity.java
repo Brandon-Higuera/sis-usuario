@@ -3,6 +3,9 @@ package com.user.Entity;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 @Entity
 @Data
 @Table(name ="usuarios")
@@ -17,4 +20,5 @@ public class userEntity {
     private String email;
     private String password; //encriptada
     private String area;
+    private LocalDateTime deletedAt; //softdelete
 }

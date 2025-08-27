@@ -8,7 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Component
@@ -32,8 +34,8 @@ public class userServiceImpl implements userService {
     }
 
     @Override
-    public List<userEntity> getAllUser(){
-        return userRepository.findAll();
+    public List<userEntity> getAllActiveUser(){
+        return userRepository.findByDeletedAtIsNull();
     }
 
     @Override
@@ -53,22 +55,40 @@ public class userServiceImpl implements userService {
     }
 
     @Override
-    public void deleteUser(Long id) {
+    public void softDeletedUser(Long id){
         Optional<userEntity> user = userRepository.findById(id);
 
-        if (user.isPresent()) {
-            userRepository.deleteById(id);
-        } else {
-            // Lanzamos excepción si no existe
+        if(user.isEmpty()){
             throw new EntityNotFoundException("Usuario no encontrado");
         }
+
+        userEntity userEntity = user.get();
+
+        if(userEntity.getDeletedAt() != null){
+            throw new IllegalStateException("El usuario ya está eliminado");
+        }
+
+        userEntity.setDeletedAt(LocalDateTime.now());
+        userRepository.save(userEntity);
     }
 
     @Override
-    public  userEntity updateUser(Long id, userEntity user){
-        if(userRepository.existsById(id)){
-            userRepository.save(user);
-        }
-        return null;
+    public userEntity patchUser(Long id, Map<String, Object> updates) {
+        userEntity existingUser = userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+
+        updates.forEach((key, value) -> {
+            switch (key) {
+                case "name":
+                    existingUser.setName((String) value);
+                    break;
+                case "lastname":
+                    existingUser.setLastname((String) value);
+                    break;
+                // agrega más campos según tu entidad
+            }
+        });
+
+        return userRepository.save(existingUser);
     }
 }
