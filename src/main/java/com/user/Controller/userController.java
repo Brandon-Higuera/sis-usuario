@@ -13,7 +13,7 @@ import java.util.Map;
 
 
 @RestController
-@RequestMapping("api")
+@RequestMapping("/api")
 public class userController {
 
     @Autowired
@@ -23,6 +23,7 @@ public class userController {
     public userEntity createUser(@RequestBody userEntity user){
         return userService.createUser(user);
     }
+
     @GetMapping("/user")
     public List<userEntity> getAllActiveUser(){
         return userService.getAllActiveUser();

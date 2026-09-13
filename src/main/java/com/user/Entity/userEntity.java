@@ -1,5 +1,6 @@
 package com.user.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -20,5 +21,6 @@ public class userEntity {
     private String email;
     private String password; //encriptada
     private String area;
+    @JsonIgnore
     private LocalDateTime deletedAt; //softdelete
 }
